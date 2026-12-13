@@ -20,27 +20,8 @@ build/
 .DS_Store
 ._*
 
-# Unused Kenney starter-kit asset packs (kept locally, not needed by Coin Rush)
-/spritesheets/
-/spriteframes/
-/Admurin's Freebies/
-/Buildings/
-/Characters/
+# Local Kenney documentation/license; not a game asset or build input
 /Documentation/
-/GUI/
-/Icons/
-/Props/
-/Tilemaps/
-/Tilesets/
-/tiles/
-/tilemap/
-/vector/
-/meshes/
-/screenshots/
-/scenes/Super_Retro_World_Sample_Scene.tscn
-
-# Unused editor plugin
-/addons/rmsmartshape/
 
 # Documentation images are not game resources
 docs/screenshots/*.import

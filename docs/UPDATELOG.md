@@ -77,3 +77,9 @@
 - 실제 웹 배포 주소에서 터치 조작, 4개 레벨 표시, 설정 저장, 가로 회전 안내를 확인했습니다.
 - 설정 패널이 웹에서 처음 열릴 때 제목과 슬라이더가 겹칠 수 있던 레이아웃을 보강했습니다.
 - 레벨 전환 중 고스트가 제거된 플레이어를 참조하던 오류를 수정했습니다.
+- 프로젝트에서 사용하지 않는 에셋 약 119MB를 정리했습니다: `spritesheets/`, `spriteframes/`, `Admurin's Freebies/`, `Characters/`, `Icons/`, `Props/`, `GUI/`, `Buildings/`, `Tilesets/`, `tiles/`, `Tilemaps/`, `screenshots/`, `vector/`, `tilemap/`, 미사용 `rmsmartshape` 플러그인, 샘플 씬.
+- 삭제 전 전체 소스 백업을 프로젝트 밖에 만들었습니다: `/Volumes/ External Drive 256G/Dev2/godot/coin-rush-backup-2026-12-13-pre-cleanup.zip` (약 96MB).
+- 정리 후에도 레벨 검증, 헤드리스 실행, 웹 빌드가 모두 성공했습니다. 빌드 크기는 그대로입니다(PCK 약 8.8MB, ZIP 약 12MB).
+- 실제로 사용 중인 `meshes/`가 git에서 무시되고 있던 문제를 수정해 `meshes/brick.res`, `meshes/dust.res`를 추적 대상에 추가했습니다.
+- `.gitignore`, 빌드 스크립트, export preset에서 삭제된 에셋 경로를 정리했습니다.
+- 정리 내역과 복구 방법을 `docs/CLEANUP.md`에 기록했습니다.

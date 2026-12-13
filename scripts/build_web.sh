@@ -10,29 +10,14 @@ echo "== Coin Rush web build =="
 rm -rf "$PROJECT" "$OUT"
 mkdir -p "$PROJECT" "$OUT"
 
-# Copy only the files needed by the game. Development addons and unused
-# starter-kit asset packs are intentionally left out of the production build.
+# Copy only the files needed by the game. Development addons, docs, tools and
+# the full source font are intentionally left out of the production build.
 rsync -a \
   --exclude '.godot' \
   --exclude '.git' \
   --exclude 'build' \
   --exclude 'addons' \
-  --exclude 'spritesheets' \
-  --exclude 'spriteframes' \
-  --exclude "Admurin's Freebies" \
-  --exclude 'Buildings' \
-  --exclude 'Characters' \
   --exclude 'Documentation' \
-  --exclude 'GUI' \
-  --exclude 'Icons' \
-  --exclude 'Props' \
-  --exclude 'Tilemaps' \
-  --exclude 'Tilesets' \
-  --exclude 'tiles' \
-  --exclude 'screenshots' \
-  --exclude 'vector' \
-  --exclude 'tilemap' \
-  --exclude 'scenes/Super_Retro_World_Sample_Scene.tscn' \
   --exclude 'docs' \
   --exclude 'tools' \
   --exclude '.github' \

@@ -46,6 +46,7 @@
 - [`docs/LEVEL_DESIGN.md`](docs/LEVEL_DESIGN.md) — 레벨별 동선과 설계 기준
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md) — 플레이테스트 체크리스트
 - [`docs/QA_CHECKLIST.md`](docs/QA_CHECKLIST.md) — 브라우저/기기 QA
+- [`docs/CLEANUP.md`](docs/CLEANUP.md) — 사용하지 않는 에셋 정리 기록
 - [`docs/NEXT_PHASE_PLAN.md`](docs/NEXT_PHASE_PLAN.md) — 터치/고스트/레벨 4 계획
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — 완료/예정 기능
 - [`docs/PRODUCTION_PLAN.md`](docs/PRODUCTION_PLAN.md) — 웹 출시 마감 계획

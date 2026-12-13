@@ -23,7 +23,7 @@ cd "/Volumes/ External Drive 256G/Dev2/godot/coin-rush"
 이 스크립트가 하는 일:
 
 1. `build/web-project/`에 필요한 파일만 복사
-   - 제외: `addons/`, 미사용 Kenney 스타터 팩, `docs/`, `tools/`, `.github/`, 전체 폰트, `build/`
+   - 제외: `addons/`, `Documentation/`, `docs/`, `tools/`, `.github/`, 전체 폰트, `build/`
 2. 빌드 사본에서 개발용 `_mcp_game_helper` 오토로드 제거
 3. `build/web/index.html`로 Web export
 4. `build/coin-rush-web.zip` 생성
