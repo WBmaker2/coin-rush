@@ -64,6 +64,17 @@ func load_data() -> void:
 			best_stars[id] = int(config.get_value("best_stars", id, 0))
 			unlocked_levels[id] = bool(config.get_value("progress", id + "_unlocked", id == "level_1"))
 
+	# Older saves predate unlock tracking. If a level has a best time or stars,
+	# treat it as cleared so existing players are not locked out of later levels.
+	for i in range(LEVELS.size()):
+		var id: String = LEVELS[i]["id"]
+		var completed: bool = float(best_times.get(id, 0.0)) > 0.0 or int(best_stars.get(id, 0)) > 0
+		if completed:
+			unlocked_levels[id] = true
+			if i + 1 < LEVELS.size():
+				unlocked_levels[LEVELS[i + 1]["id"]] = true
+	unlocked_levels["level_1"] = true
+
 func save_data() -> void:
 	var config := ConfigFile.new()
 	config.set_value("settings", "sound_enabled", sound_enabled)

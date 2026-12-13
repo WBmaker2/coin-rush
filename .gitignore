@@ -41,3 +41,6 @@ build/
 
 # Unused editor plugin
 /addons/rmsmartshape/
+
+# Documentation images are not game resources
+docs/screenshots/*.import

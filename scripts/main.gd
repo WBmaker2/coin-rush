@@ -61,6 +61,8 @@ func _ready() -> void:
 		hud.show_hint("Space를 두 번 누르면 더블 점프! 체크포인트를 밟으면 저장됩니다.", 5.0)
 		GameState.tutorial_seen = true
 		GameState.save_data()
+	elif requires_key:
+		hud.show_hint("열쇠를 찾아 문을 열고 코인 %d개를 모아 깃발로!" % coins_total, 4.0)
 	else:
 		hud.show_hint("코인 %d개를 모두 모아 깃발로!" % coins_total, 3.0)
 
@@ -138,7 +140,10 @@ func _on_coin_collected(count: int) -> void:
 		if goal_label:
 			goal_label.text = "GOAL!"
 			goal_label.modulate = Color(1.0, 1.0, 0.45)
-		hud.show_hint("모든 코인을 모았습니다! 깃발로!", 3.0)
+		if requires_key and not key_collected:
+			hud.show_hint("모든 코인을 모았습니다! 열쇠로 문을 여세요.", 3.0)
+		else:
+			hud.show_hint("모든 코인을 모았습니다! 깃발로!", 3.0)
 		Audio.play("res://sounds/coin.ogg")
 	elif not all_coins:
 		var left := coins_total - coins
@@ -178,7 +183,10 @@ func _on_key_collected() -> void:
 	if door:
 		door.open_door()
 	hud.set_key_collected()
-	hud.show_hint("열쇠를 얻었습니다! 문이 열렸습니다.", 2.5)
+	if all_coins:
+		hud.show_hint("열쇠를 얻었습니다! 문이 열렸습니다. 깃발로!", 2.5)
+	else:
+		hud.show_hint("열쇠를 얻었습니다! 남은 코인 %d개를 모아 깃발로!" % (coins_total - coins), 2.5)
 	Audio.play("res://sounds/coin.ogg")
 
 func _on_player_fell(reason: String) -> void:

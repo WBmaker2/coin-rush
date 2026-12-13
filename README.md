@@ -35,6 +35,7 @@
 ## 문서
 
 - [`docs/COIN_RUSH.md`](docs/COIN_RUSH.md) — 규칙, 조작, 구현 구조
+- [`docs/LEVEL_DESIGN.md`](docs/LEVEL_DESIGN.md) — 레벨별 동선과 설계 기준
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — 완료/예정 기능
 - [`docs/PRODUCTION_PLAN.md`](docs/PRODUCTION_PLAN.md) — 웹 출시 마감 계획
 - [`docs/WEB_BUILD.md`](docs/WEB_BUILD.md) — 웹 빌드/배포

@@ -29,6 +29,7 @@
 - [x] 커스텀 로딩 화면과 WebGL2 안내
 - [x] 마스터/음악/효과음 볼륨과 전체화면 설정
 - [x] GitHub Pages 배포 (<https://wbmaker2.github.io/coin-rush/>)
+- [x] 레벨 2/3 고유 맵 재구성(부서진 다리 / 나선 성채)
 - [x] 문서 갱신
 
 ## 다음 확장 후보
