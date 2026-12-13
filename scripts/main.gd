@@ -25,6 +25,9 @@ var door: Node3D
 var goal: Area3D
 var goal_label: Label3D
 var checkpoint_nodes: Array = []
+var touch_controls: Control
+var ghost_node: Node3D
+var ghost_data: Dictionary = {}
 
 @onready var player = $Player
 @onready var hud = $HUD
@@ -54,17 +57,65 @@ func _ready() -> void:
 	hud.next_level_requested.connect(_on_next_level)
 	hud.set_coin_total(coins_total)
 	hud.set_navigation_targets(goal, player, $View/Camera)
+	if requires_key and not key_collected:
+		var key_nodes := get_tree().get_nodes_in_group("keys")
+		if not key_nodes.is_empty():
+			hud.set_navigation_target(key_nodes[0])
 	hud.update_time(time_left)
 	hud.update_best(best_time)
+	_setup_touch_controls()
+	_setup_ghost()
 
 	if level_id == "level_1" and not GameState.tutorial_seen:
 		hud.show_hint("Space를 두 번 누르면 더블 점프! 체크포인트를 밟으면 저장됩니다.", 5.0)
 		GameState.tutorial_seen = true
 		GameState.save_data()
-	elif requires_key:
-		hud.show_hint("열쇠를 찾아 문을 열고 코인 %d개를 모아 깃발로!" % coins_total, 4.0)
+	elif level_id == "level_2":
+		hud.show_hint("이동 발판을 타고 건너세요. 낙하 발판은 한 번만 딛을 수 있습니다.", 4.0)
+	elif level_id == "level_3":
+		hud.show_hint("열쇠는 오른쪽 발코니에 있습니다. 문을 열고 정상으로!", 4.0)
+	elif level_id == "level_4":
+		hud.show_hint("바람이 부는 구간에서는 이동 방향을 미리 잡으세요!", 4.0)
 	else:
 		hud.show_hint("코인 %d개를 모두 모아 깃발로!" % coins_total, 3.0)
+
+func _setup_touch_controls() -> void:
+	if GameState.touch_mode == 2:
+		return
+	var touch := preload("res://scripts/touch_controls.gd").new()
+	hud.add_child(touch)
+	hud.move_child(touch, 0)
+	touch.setup(player, $View, hud)
+	touch_controls = touch
+
+func _setup_ghost() -> void:
+	if not GameState.ghost_enabled:
+		return
+	Ghost.start_recording(level_id, player)
+	if not Ghost.has_ghost(level_id):
+		return
+	ghost_data = Ghost.load_ghost(level_id)
+	if ghost_data.is_empty():
+		return
+	var scene: PackedScene = load("res://objects/ghost.tscn")
+	ghost_node = scene.instantiate()
+	$World.add_child(ghost_node)
+	ghost_node.visible = false
+
+func _update_ghost() -> void:
+	if ghost_node == null or ghost_data.is_empty():
+		return
+	if not GameState.ghost_enabled:
+		ghost_node.visible = false
+		return
+	var elapsed: float = time_limit - time_left
+	var pose: Dictionary = Ghost.get_pose(ghost_data, elapsed)
+	if pose.is_empty() or bool(pose.get("finished", false)):
+		ghost_node.visible = false
+		return
+	ghost_node.visible = true
+	ghost_node.global_position = pose["position"]
+	ghost_node.rotation.y = float(pose["yaw"])
 
 func _process(delta: float) -> void:
 	if state != State.PLAYING:
@@ -78,6 +129,7 @@ func _process(delta: float) -> void:
 
 	time_left = max(0.0, time_left - delta)
 	hud.update_time(time_left)
+	_update_ghost()
 
 	if not warned_30 and time_left <= 30.0:
 		warned_30 = true
@@ -183,6 +235,7 @@ func _on_key_collected() -> void:
 	if door:
 		door.open_door()
 	hud.set_key_collected()
+	hud.set_navigation_target(null)
 	if all_coins:
 		hud.show_hint("열쇠를 얻었습니다! 문이 열렸습니다. 깃발로!", 2.5)
 	else:
@@ -219,6 +272,9 @@ func _win() -> void:
 
 	var elapsed := time_limit - time_left
 	var result: Dictionary = GameState.complete_level(level_id, elapsed)
+	Ghost.stop_recording(bool(result["is_record"]), elapsed)
+	if ghost_node:
+		ghost_node.visible = false
 	var stars: int = result["stars"]
 	best_time = float(result["best_time"])
 
@@ -241,6 +297,9 @@ func _lose() -> void:
 	state = State.LOST
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
+	Ghost.stop_recording(false, 0.0)
+	if ghost_node:
+		ghost_node.visible = false
 
 	hud.show_result("TIME UP!", "코인  %d / %d\n\nR 키로 다시 시작" % [coins, coins_total], false)
 	Audio.play("res://sounds/fall.ogg")
@@ -248,6 +307,7 @@ func _lose() -> void:
 func _on_next_level() -> void:
 	if next_level_path.is_empty():
 		return
+	Ghost.stop_recording(false, 0.0)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(next_level_path)
 

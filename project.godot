@@ -23,6 +23,7 @@ config/icon="res://icon.png"
 Audio="*res://scripts/audio.gd"
 GameState="*res://scripts/game_state.gd"
 Music="*res://scripts/music.gd"
+Ghost="*res://scripts/ghost.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

@@ -1,7 +1,7 @@
 extends Control
 
 const FONT_ARCADE := "res://fonts/lilita_one_regular.ttf"
-const FONT_UI := "res://fonts/NotoSansKR.ttf"
+const FONT_UI := "res://fonts/NotoSansKR-subset.ttf"
 
 var best_label: Label
 var sound_button: Button
@@ -10,6 +10,8 @@ var level_panel: ColorRect
 var help_panel: ColorRect
 var settings_panel: ColorRect
 var fullscreen_button: Button
+var touch_button: Button
+var ghost_button: Button
 var level_buttons: Array[Button] = []
 
 func _ready() -> void:
@@ -213,6 +215,18 @@ func _build_ui() -> void:
 		fullscreen_hint.modulate = Color(1, 1, 1, 0.55)
 		settings_box.add_child(fullscreen_hint)
 
+	touch_button = _make_button("터치 조작: 자동", false, 20, Vector2(360, 40))
+	touch_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	touch_button.pressed.connect(_on_touch_mode)
+	settings_box.add_child(touch_button)
+	_update_touch_button()
+
+	ghost_button = _make_button("고스트: 켜짐", false, 20, Vector2(360, 40))
+	ghost_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ghost_button.pressed.connect(_on_ghost)
+	settings_box.add_child(ghost_button)
+	_update_ghost_button()
+
 	var settings_close := _make_button("닫기", false, 20, Vector2(360, 40))
 	settings_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	settings_close.pressed.connect(_close_settings)
@@ -350,6 +364,32 @@ func _on_fullscreen() -> void:
 	GameState.toggle_fullscreen()
 	await get_tree().create_timer(0.45).timeout
 	_update_fullscreen_button()
+
+func _on_touch_mode() -> void:
+	GameState.touch_mode = (GameState.touch_mode + 1) % 3
+	GameState.save_data()
+	_update_touch_button()
+
+func _update_touch_button() -> void:
+	if not touch_button:
+		return
+	match GameState.touch_mode:
+		1:
+			touch_button.text = "터치 조작: 켜짐"
+		2:
+			touch_button.text = "터치 조작: 꺼짐"
+		_:
+			touch_button.text = "터치 조작: 자동"
+
+func _on_ghost() -> void:
+	GameState.ghost_enabled = not GameState.ghost_enabled
+	GameState.save_data()
+	_update_ghost_button()
+
+func _update_ghost_button() -> void:
+	if not ghost_button:
+		return
+	ghost_button.text = "고스트: 켜짐" if GameState.ghost_enabled else "고스트: 꺼짐"
 
 func _update_fullscreen_button() -> void:
 	if not fullscreen_button:

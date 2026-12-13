@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/level_4-environment.tres" id="1_ahusb"]
+[ext_resource type="Script" uid="uid://djpme521r3cxe" path="res://scripts/main.gd" id="1_jkv2x"]
+[ext_resource type="PackedScene" uid="uid://dl2ed4gkybggf" path="res://objects/player.tscn" id="2_onms2"]
+[ext_resource type="Script" uid="uid://bcg2kkbsnttec" path="res://scripts/view.gd" id="5_bg0fr"]
+[ext_resource type="PackedScene" uid="uid://cnymdajj1vsqm" path="res://objects/platform.tscn" id="6_sdmev"]
+[ext_resource type="PackedScene" uid="uid://rjh4ifidqrfp" path="res://objects/platform_medium.tscn" id="7_ixpj3"]
+[ext_resource type="PackedScene" uid="uid://uqr4hswv6d2g" path="res://objects/platform_grass_large_round.tscn" id="8_4oh1e"]
+[ext_resource type="PackedScene" uid="uid://c8up71en5djgm" path="res://objects/platform_falling.tscn" id="9_2fnpo"]
+[ext_resource type="PackedScene" uid="uid://dtjvjdjl8cs6e" path="res://models/flag.glb" id="9_fw1f5"]
+[ext_resource type="PackedScene" uid="uid://dfpisimsgf5ce" path="res://objects/coin.tscn" id="10_fwhys"]
+[ext_resource type="Script" uid="uid://bap462su1xjtx" path="res://scripts/hud.gd" id="11_apvpm"]
+[ext_resource type="PackedScene" uid="uid://85ldumyetgou" path="res://objects/brick.tscn" id="12_jkv2x"]
+[ext_resource type="PackedScene" uid="uid://dy017k58p20sk" path="res://objects/cloud.tscn" id="13_drtpy"]
+[ext_resource type="Texture2D" uid="uid://cd7oyc56ehkx1" path="res://sprites/coin.png" id="13_jfda3"]
+[ext_resource type="FontFile" uid="uid://d0cxd77jybrcn" path="res://fonts/lilita_one_regular.ttf" id="17_tk810"]
+
+[ext_resource type="PackedScene" path="res://objects/checkpoint.tscn" id="20_checkpoint"]
+[ext_resource type="PackedScene" path="res://objects/moving_platform.tscn" id="21_moving"]
+[ext_resource type="PackedScene" path="res://objects/hazard.tscn" id="22_hazard"]
+[ext_resource type="PackedScene" path="res://objects/wind_zone.tscn" id="25_wind"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_38ys3"]
+font = ExtResource("17_tk810")
+font_size = 48
+shadow_color = Color(0, 0, 0, 0.376471)
+shadow_offset = Vector2(2, 2)
+
+[node name="Main" type="Node3D" unique_id=218089272]
+script = ExtResource("1_jkv2x")
+level_id = "level_4"
+level_display_name = "바람의 고원"
+next_level_path = ""
+is_final_level = true
+time_limit = 300.0
+coins_total = 14
+goal_position = Vector3(-36.5, 4, -1.5)
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=401940418]
+environment = ExtResource("1_ahusb")
+
+[node name="Player" parent="." unique_id=1364428543 node_paths=PackedStringArray("view") groups=["player"] instance=ExtResource("2_onms2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49277484, 0)
+view = NodePath("../View")
+
+[node name="View" type="Node3D" parent="." unique_id=864836664 node_paths=PackedStringArray("target")]
+transform = Transform3D(0.707107, -0.298836, 0.640856, 0, 0.906308, 0.422618, -0.707107, -0.298836, 0.640856, 0, 0, 0)
+script = ExtResource("5_bg0fr")
+target = NodePath("../Player")
+
+[node name="Camera" type="Camera3D" parent="View" unique_id=2109743685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+current = true
+fov = 40.0
+
+[node name="World" type="Node3D" parent="." unique_id=1235870296]
+
+[node name="StartPlatform" parent="World" instance=ExtResource("7_ixpj3")]
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, 0, 0, 0)
+
+[node name="Platform1" parent="World" instance=ExtResource("6_sdmev")]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -4, 0, 0)
+
+[node name="Platform2" parent="World" instance=ExtResource("7_ixpj3")]
+transform = Transform3D(0.992546, 0, 0.121869, 0, 1, 0, -0.121869, 0, 0.992546, -8, 0.5, -1)
+
+[node name="Platform3" parent="World" instance=ExtResource("6_sdmev")]
+transform = Transform3D(0.998630, 0, -0.052336, 0, 1, 0, 0.052336, 0, 0.998630, -12, 1, -2)
+
+[node name="Platform4" parent="World" instance=ExtResource("6_sdmev")]
+transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, -16, 1, -2)
+
+[node name="FallingLedge" parent="World" instance=ExtResource("9_2fnpo")]
+transform = Transform3D(0.939693, 0, -0.342020, 0, 1, 0, 0.342020, 0, 0.939693, -18.2, 1.6, -4.8)
+
+[node name="Platform5" parent="World" instance=ExtResource("7_ixpj3")]
+transform = Transform3D(0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, 0.997564, -20.5, 1, -2)
+
+[node name="MovingBridge" parent="World" instance=ExtResource("21_moving")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -23, 1.25, -2)
+travel = Vector3(0, 0, 4)
+speed = 0.8
+
+[node name="Platform6" parent="World" instance=ExtResource("7_ixpj3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -26, 1.5, 2)
+
+[node name="Platform7" parent="World" instance=ExtResource("6_sdmev")]
+transform = Transform3D(0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, 0.990268, -30, 2, 2)
+
+[node name="Platform8" parent="World" instance=ExtResource("6_sdmev")]
+transform = Transform3D(0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, 0.994522, -33, 2.5, 0)
+
+[node name="FlagTerrace" parent="World" instance=ExtResource("7_ixpj3")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -36.5, 3.5, -1.5)
+
+[node name="Flag" parent="World" instance=ExtResource("9_fw1f5")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -36.5, 4, -1.5)
+
+[node name="Coin1" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.6, -0.8)
+
+[node name="Coin2" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, 0)
+
+[node name="Coin3" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.1, -1)
+
+[node name="Coin4" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.6, -2)
+
+[node name="Coin5" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.4, -2)
+
+[node name="Coin6" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.6, -2)
+
+[node name="Coin7" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 2.3, -4.8)
+
+[node name="Coin8" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.6, -2)
+
+[node name="Coin9" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 2.2, 0)
+
+[node name="Coin10" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 2.1, 2)
+
+[node name="Coin11" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.6, 2)
+
+[node name="Coin12" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 3.1, 0)
+
+[node name="Coin13" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 4.6, 0.5)
+
+[node name="Coin14" parent="World" instance=ExtResource("10_fwhys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 4.6, -3.5)
+
+[node name="Checkpoint1" parent="World" instance=ExtResource("20_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1, -1)
+
+[node name="Checkpoint2" parent="World" instance=ExtResource("20_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.5, -2)
+
+[node name="Checkpoint3" parent="World" instance=ExtResource("20_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 3, 0)
+
+[node name="Hazard1" parent="World" instance=ExtResource("22_hazard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, -0.8, -2)
+
+[node name="Hazard2" parent="World" instance=ExtResource("22_hazard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, -0.8, 0)
+
+[node name="Brick1" parent="World" instance=ExtResource("12_jkv2x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.5, 0.9)
+
+[node name="Brick2" parent="World" instance=ExtResource("12_jkv2x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 4, -2.5)
+
+[node name="Brick3" parent="World" instance=ExtResource("12_jkv2x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 4.75, -2.5)
+
+[node name="WindZone1" parent="World" instance=ExtResource("25_wind")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.5, -2)
+wind_direction = Vector3(0, 0, 1)
+strength = 2.2
+
+[node name="WindZone2" parent="World" instance=ExtResource("25_wind")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 3.5, 2)
+wind_direction = Vector3(0, 0, 1)
+strength = 2.4
+
+[node name="WindZone3" parent="World" instance=ExtResource("25_wind")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.5, 4.5, -0.5)
+wind_direction = Vector3(0, 0, 1)
+strength = 2.0
+
+[node name="Cloud1" parent="World" instance=ExtResource("13_drtpy")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -7, 5.5, 7)
+
+[node name="Cloud2" parent="World" instance=ExtResource("13_drtpy")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -18, 4.5, -8)
+
+[node name="Cloud3" parent="World" instance=ExtResource("13_drtpy")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -27, 6.5, 10)
+
+[node name="Cloud4" parent="World" instance=ExtResource("13_drtpy")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -39, 7.0, 5)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=361599753]
+transform = Transform3D(-0.422618, -0.694272, 0.582563, 0, 0.642788, 0.766044, -0.906308, 0.323744, -0.271654, 0, 0, 0)
+shadow_enabled = true
+shadow_opacity = 0.75
+
+[node name="HUD" type="Control" parent="." unique_id=1738029193]
+layout_mode = 3
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -640.0
+offset_right = 640.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+script = ExtResource("11_apvpm")
+
+[node name="Icon" type="TextureRect" parent="HUD" unique_id=980618630]
+layout_mode = 0
+offset_left = 57.0
+offset_top = 67.0
+offset_right = 313.0
+offset_bottom = 323.0
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("13_jfda3")
+
+[node name="x" type="Label" parent="HUD" unique_id=552895623]
+layout_mode = 0
+offset_left = 112.0
+offset_top = 64.0
+offset_right = 144.0
+offset_bottom = 123.0
+text = "×"
+label_settings = SubResource("LabelSettings_38ys3")
+metadata/_edit_use_anchors_ = true
+
+[node name="Coins" type="Label" parent="HUD" unique_id=1684311850]
+layout_mode = 0
+offset_left = 144.0
+offset_top = 64.0
+offset_right = 368.0
+offset_bottom = 123.0
+text = "0"
+label_settings = SubResource("LabelSettings_38ys3")
+metadata/_edit_use_anchors_ = true
+
+[connection signal="coin_collected" from="Player" to="HUD" method="_on_coin_collected"]

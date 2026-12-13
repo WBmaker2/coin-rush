@@ -15,14 +15,21 @@ const LEVELS := [
 		"name": "노을 폐허",
 		"path": "res://scenes/level_2.tscn",
 		"time_limit": 240.0,
-		"star_times": [150.0, 230.0, 999.0],
+		"star_times": [130.0, 200.0, 999.0],
 	},
 	{
 		"id": "level_3",
 		"name": "별빛 성채",
 		"path": "res://scenes/level_3.tscn",
 		"time_limit": 300.0,
-		"star_times": [200.0, 290.0, 999.0],
+		"star_times": [190.0, 280.0, 999.0],
+	},
+	{
+		"id": "level_4",
+		"name": "바람의 고원",
+		"path": "res://scenes/level_4.tscn",
+		"time_limit": 300.0,
+		"star_times": [170.0, 260.0, 999.0],
 	},
 ]
 
@@ -33,6 +40,8 @@ var sound_enabled := true
 var master_volume := 0.8
 var music_volume := 0.8
 var sfx_volume := 0.9
+var touch_mode := 0  # 0 = auto, 1 = always on, 2 = off
+var ghost_enabled := true
 var tutorial_seen := false
 var current_level_id := "level_1"
 
@@ -57,6 +66,8 @@ func load_data() -> void:
 		master_volume = clamp(float(config.get_value("settings", "master_volume", 0.8)), 0.0, 1.0)
 		music_volume = clamp(float(config.get_value("settings", "music_volume", 0.8)), 0.0, 1.0)
 		sfx_volume = clamp(float(config.get_value("settings", "sfx_volume", 0.9)), 0.0, 1.0)
+		touch_mode = int(config.get_value("settings", "touch_mode", 0))
+		ghost_enabled = bool(config.get_value("settings", "ghost_enabled", true))
 		tutorial_seen = bool(config.get_value("settings", "tutorial_seen", false))
 		for level in LEVELS:
 			var id: String = level["id"]
@@ -81,6 +92,8 @@ func save_data() -> void:
 	config.set_value("settings", "master_volume", master_volume)
 	config.set_value("settings", "music_volume", music_volume)
 	config.set_value("settings", "sfx_volume", sfx_volume)
+	config.set_value("settings", "touch_mode", touch_mode)
+	config.set_value("settings", "ghost_enabled", ghost_enabled)
 	config.set_value("settings", "tutorial_seen", tutorial_seen)
 	for id in best_times:
 		config.set_value("best_times", id, best_times[id])

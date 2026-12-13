@@ -19,6 +19,10 @@ var previously_floored = false
 var jump_single = true
 var jump_double = true
 
+var touch_move := Vector2.ZERO
+var wind_velocity := Vector3.ZERO
+var wind_timer := 0.0
+
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.12
 var coyote_timer := 0.0
@@ -51,6 +55,10 @@ func _physics_process(delta):
 		jump_buffer_timer = max(0.0, jump_buffer_timer - delta)
 
 	# Handle functions
+
+	wind_timer = max(0.0, wind_timer - delta)
+	if wind_timer <= 0.0:
+		wind_velocity = Vector3.ZERO
 
 	handle_controls(delta)
 	handle_gravity(delta)
@@ -133,6 +141,8 @@ func handle_controls(delta):
 
 	input.x = Input.get_axis("move_left", "move_right")
 	input.z = Input.get_axis("move_forward", "move_back")
+	input.x += touch_move.x
+	input.z += touch_move.y
 
 	input = input.rotated(Vector3.UP, view.rotation.y)
 
@@ -140,6 +150,7 @@ func handle_controls(delta):
 		input = input.normalized()
 
 	movement_velocity = input * movement_speed * delta
+	movement_velocity += wind_velocity
 
 	# Jumping
 
@@ -184,6 +195,16 @@ func collect_coin():
 
 	coin_collected.emit(coins)
 
+func set_touch_move(value: Vector2) -> void:
+	touch_move = value.limit_length(1.0)
+
+func queue_jump() -> void:
+	jump_buffer_timer = JUMP_BUFFER
+
+func apply_wind(force: Vector3) -> void:
+	wind_velocity = force
+	wind_timer = 0.15
+
 func set_respawn_position(new_position: Vector3) -> void:
 	respawn_position = new_position
 
@@ -202,6 +223,8 @@ func respawn(reason := "fall"):
 	jump_double = true
 	coyote_timer = 0.0
 	jump_buffer_timer = 0.0
+	wind_velocity = Vector3.ZERO
+	wind_timer = 0.0
 	model.scale = Vector3.ONE
 
 	Audio.play("res://sounds/fall.ogg")

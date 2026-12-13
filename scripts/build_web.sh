@@ -34,6 +34,9 @@ rsync -a \
   --exclude 'tilemap' \
   --exclude 'scenes/Super_Retro_World_Sample_Scene.tscn' \
   --exclude 'docs' \
+  --exclude 'tools' \
+  --exclude '.github' \
+  --exclude 'fonts/NotoSansKR.ttf*' \
   --exclude 'README.md' \
   --exclude 'LICENSE*' \
   "$ROOT/" "$PROJECT/"

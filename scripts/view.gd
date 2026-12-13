@@ -15,6 +15,10 @@ var camera_rotation:Vector3
 var zoom := 10.0
 var camera_distance := 10.0
 var camera_ray: RayCast3D
+var touch_camera_input := Vector2.ZERO
+
+func add_touch_camera(delta: Vector2) -> void:
+	touch_camera_input += delta
 
 @onready var camera = $Camera
 
@@ -48,6 +52,11 @@ func _physics_process(delta):
 	camera.position = Vector3(0, 0, camera_distance)
 	
 	handle_input(delta)
+
+	if touch_camera_input != Vector2.ZERO:
+		camera_rotation.y -= touch_camera_input.x * 0.22
+		camera_rotation.x = clamp(camera_rotation.x - touch_camera_input.y * 0.18, -80, -10)
+		touch_camera_input = Vector2.ZERO
 
 # Handle input
 

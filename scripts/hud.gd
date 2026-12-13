@@ -3,7 +3,7 @@ extends Control
 signal next_level_requested
 
 const FONT_ARCADE := "res://fonts/lilita_one_regular.ttf"
-const FONT_UI := "res://fonts/NotoSansKR.ttf"
+const FONT_UI := "res://fonts/NotoSansKR-subset.ttf"
 const TITLE_SCENE := "res://scenes/title.tscn"
 
 var coins_total := 14
@@ -22,6 +22,7 @@ var hint_label: Label
 var goal_target: Node3D
 var player_target: Node3D
 var camera_target: Camera3D
+var navigation_target: Node3D
 
 var result_overlay: ColorRect
 var result_title: Label
@@ -265,6 +266,9 @@ func set_navigation_targets(goal: Node3D, player: Node3D, camera: Camera3D) -> v
 	player_target = player
 	camera_target = camera
 
+func set_navigation_target(target: Node3D) -> void:
+	navigation_target = target
+
 func _process(_delta: float) -> void:
 	if not goal_arrow or not goal_target or not player_target or not camera_target:
 		return
@@ -272,7 +276,8 @@ func _process(_delta: float) -> void:
 		goal_arrow.visible = false
 		return
 
-	var to := goal_target.global_position - player_target.global_position
+	var target := navigation_target if navigation_target else goal_target
+	var to := target.global_position - player_target.global_position
 	if to.length() < 3.0:
 		goal_arrow.visible = false
 		return
