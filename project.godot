@@ -22,6 +22,9 @@ config/icon="res://icon.png"
 
 Audio="*res://scripts/audio.gd"
 GameState="*res://scripts/game_state.gd"
+Playtest="*res://scripts/playtest.gd"
+Achievements="*res://scripts/achievements.gd"
+Leaderboard="*res://scripts/leaderboard.gd"
 Music="*res://scripts/music.gd"
 Ghost="*res://scripts/ghost.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
@@ -364,8 +367,5 @@ common/physics_interpolation=true
 
 [rendering]
 
-renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="gl_compatibility"
-renderer/rendering_method.web="gl_compatibility"
-
 anti_aliasing/quality/screen_space_aa=1

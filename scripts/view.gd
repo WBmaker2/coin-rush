@@ -54,8 +54,8 @@ func _physics_process(delta):
 	handle_input(delta)
 
 	if touch_camera_input != Vector2.ZERO:
-		camera_rotation.y -= touch_camera_input.x * 0.22
-		camera_rotation.x = clamp(camera_rotation.x - touch_camera_input.y * 0.18, -80, -10)
+		camera_rotation.y -= touch_camera_input.x * 0.22 * GameState.camera_sensitivity
+		camera_rotation.x = clamp(camera_rotation.x - touch_camera_input.y * 0.18 * GameState.camera_sensitivity, -80, -10)
 		touch_camera_input = Vector2.ZERO
 
 # Handle input
@@ -71,7 +71,7 @@ func handle_input(delta):
 	# Down arrow looks down; up arrow looks up.
 	input.x = Input.get_axis("camera_down", "camera_up")
 	
-	camera_rotation += input.limit_length(1.0) * rotation_speed * delta
+	camera_rotation += input.limit_length(1.0) * rotation_speed * GameState.camera_sensitivity * delta
 	camera_rotation.x = clamp(camera_rotation.x, -80, -10)
 	
 	# Zooming

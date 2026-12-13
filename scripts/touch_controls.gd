@@ -40,8 +40,20 @@ func setup(p: Node3D, v: Node3D, h: Control) -> void:
 	hud = h
 	_build_ui()
 	_update_layout()
-	visible = should_show()
+	apply_mode()
 	set_process(true)
+
+func apply_mode() -> void:
+	visible = should_show()
+	if not visible:
+		joystick_touch = -1
+		camera_touch = -1
+		jump_touch = -1
+		jump_held = false
+		joystick_knob = joystick_center
+		if player and player.has_method("set_touch_move"):
+			player.set_touch_move(Vector2.ZERO)
+	queue_redraw()
 
 
 func _build_ui() -> void:
@@ -168,6 +180,7 @@ func _local_position(event_position: Vector2) -> Vector2:
 
 
 func _handle_touch_pressed(event: InputEventScreenTouch) -> void:
+	Playtest.set_input_mode("touch")
 	var pos := _local_position(event.position)
 	if joystick_touch == -1 and pos.distance_to(joystick_center) <= JOY_RADIUS * ui_scale * 1.7:
 		joystick_touch = event.index

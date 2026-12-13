@@ -12,11 +12,40 @@ var settings_panel: ColorRect
 var fullscreen_button: Button
 var touch_button: Button
 var ghost_button: Button
+var playtest_button: Button
+var settings_status: Label
+var keys_panel: ColorRect
+var keys_grid: GridContainer
+var key_buttons: Dictionary = {}
+var key_status: Label
+var achievements_panel: ColorRect
+var achievements_summary: Label
+var achievements_list: VBoxContainer
+var leaderboard_panel: ColorRect
+var leaderboard_summary: Label
+var leaderboard_list: VBoxContainer
+var awaiting_action := ""
+const KEY_ACTIONS := [
+	["move_left", "왼쪽"],
+	["move_right", "오른쪽"],
+	["move_forward", "앞으로"],
+	["move_back", "뒤로"],
+	["jump", "점프"],
+	["camera_left", "카메라 왼쪽"],
+	["camera_right", "카메라 오른쪽"],
+	["camera_up", "카메라 위"],
+	["camera_down", "카메라 아래"],
+	["zoom_in", "줌 인"],
+	["zoom_out", "줌 아웃"],
+]
 var level_buttons: Array[Button] = []
 
 func _ready() -> void:
 	_build_ui()
 	_update_texts()
+	_build_keys_panel()
+	_build_achievements_panel()
+	_build_leaderboard_panel()
 	start_button.grab_focus()
 
 func _build_ui() -> void:
@@ -72,6 +101,10 @@ func _build_ui() -> void:
 	level_button.pressed.connect(_on_level_select)
 	button_box.add_child(level_button)
 
+	var achievements_button := _make_button("업적", false, 20, Vector2(360, 44))
+	achievements_button.pressed.connect(_on_achievements)
+	button_box.add_child(achievements_button)
+
 	var help_button := _make_button("조작법", false, 20, Vector2(360, 44))
 	help_button.pressed.connect(_on_help)
 	button_box.add_child(help_button)
@@ -117,9 +150,9 @@ func _build_ui() -> void:
 	var level_box := VBoxContainer.new()
 	level_box.set_anchors_preset(Control.PRESET_CENTER)
 	level_box.offset_left = -300
-	level_box.offset_top = -200
+	level_box.offset_top = -240
 	level_box.offset_right = 300
-	level_box.offset_bottom = 200
+	level_box.offset_bottom = 240
 	level_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	level_box.add_theme_constant_override("separation", 10)
 	level_panel.add_child(level_box)
@@ -136,6 +169,11 @@ func _build_ui() -> void:
 		button.pressed.connect(_start_level.bind(i))
 		level_box.add_child(button)
 		level_buttons.append(button)
+
+	var leaderboard_button := _make_button("리더보드", false, 20, Vector2(360, 44))
+	leaderboard_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	leaderboard_button.pressed.connect(_on_leaderboard)
+	level_box.add_child(leaderboard_button)
 
 	var close_button := _make_button("닫기", false, 20, Vector2(360, 44))
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -191,9 +229,9 @@ func _build_ui() -> void:
 	var settings_box := VBoxContainer.new()
 	settings_box.set_anchors_preset(Control.PRESET_CENTER)
 	settings_box.offset_left = -360
-	settings_box.offset_top = -260
+	settings_box.offset_top = -300
 	settings_box.offset_right = 360
-	settings_box.offset_bottom = 260
+	settings_box.offset_bottom = 300
 	settings_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	settings_box.add_theme_constant_override("separation", 10)
 	settings_panel.add_child(settings_box)
@@ -231,10 +269,220 @@ func _build_ui() -> void:
 	settings_box.add_child(ghost_button)
 	_update_ghost_button()
 
+	playtest_button = _make_button("플레이 테스트 로그 내보내기", false, 17, Vector2(360, 40))
+	playtest_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	playtest_button.pressed.connect(_on_export_playtest)
+	settings_box.add_child(playtest_button)
+
+	settings_status = _make_label("", 13, FONT_UI)
+	settings_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	settings_status.modulate = Color(1, 1, 1, 0.7)
+	settings_box.add_child(settings_status)
+
+	var keys_button := _make_button("키 설정", false, 20, Vector2(360, 40))
+	keys_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	keys_button.pressed.connect(_on_key_settings)
+	settings_box.add_child(keys_button)
+
 	var settings_close := _make_button("닫기", false, 20, Vector2(360, 40))
 	settings_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	settings_close.pressed.connect(_close_settings)
 	settings_box.add_child(settings_close)
+
+func _build_keys_panel() -> void:
+	keys_panel = ColorRect.new()
+	keys_panel.color = Color(0.01, 0.02, 0.05, 0.97)
+	keys_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	keys_panel.visible = false
+	add_child(keys_panel)
+
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.offset_left = -360
+	box.offset_top = -300
+	box.offset_right = 360
+	box.offset_bottom = 300
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	keys_panel.add_child(box)
+
+	var title := _make_label("키 설정", 40, FONT_UI)
+	title.custom_minimum_size = Vector2(0, 52)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+
+	keys_grid = GridContainer.new()
+	keys_grid.columns = 2
+	keys_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	keys_grid.custom_minimum_size = Vector2(700, 0)
+	keys_grid.add_theme_constant_override("h_separation", 18)
+	keys_grid.add_theme_constant_override("v_separation", 6)
+	box.add_child(keys_grid)
+
+	for entry in KEY_ACTIONS:
+		var action: String = entry[0]
+		var row := HBoxContainer.new()
+		row.custom_minimum_size = Vector2(330, 0)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 8)
+		var label := _make_label(entry[1], 16, FONT_UI)
+		label.custom_minimum_size = Vector2(104, 0)
+		row.add_child(label)
+		var button := _make_button("", false, 15, Vector2(145, 32))
+		button.pressed.connect(_on_key_button.bind(action))
+		row.add_child(button)
+		keys_grid.add_child(row)
+		key_buttons[action] = button
+
+	key_status = _make_label("키를 누르면 즉시 저장됩니다. Esc로 취소.", 14, FONT_UI)
+	key_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(key_status)
+
+	var reset := _make_button("기본값으로", false, 18, Vector2(300, 38))
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	reset.pressed.connect(_on_reset_keys)
+	box.add_child(reset)
+
+	var close := _make_button("닫기", false, 18, Vector2(300, 38))
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(_close_keys)
+	box.add_child(close)
+
+	_update_key_buttons()
+
+func _build_achievements_panel() -> void:
+	achievements_panel = ColorRect.new()
+	achievements_panel.color = Color(0.01, 0.02, 0.05, 0.97)
+	achievements_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	achievements_panel.visible = false
+	add_child(achievements_panel)
+
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.offset_left = -360
+	box.offset_top = -300
+	box.offset_right = 360
+	box.offset_bottom = 300
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	achievements_panel.add_child(box)
+
+	var title := _make_label("업적", 40, FONT_UI)
+	title.custom_minimum_size = Vector2(0, 52)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+
+	achievements_summary = _make_label("", 15, FONT_UI)
+	achievements_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	achievements_summary.modulate = Color(1.0, 0.85, 0.3)
+	box.add_child(achievements_summary)
+
+	achievements_list = VBoxContainer.new()
+	achievements_list.add_theme_constant_override("separation", 4)
+	box.add_child(achievements_list)
+
+	var close := _make_button("닫기", false, 20, Vector2(300, 40))
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(_close_achievements)
+	box.add_child(close)
+
+func _update_achievements_panel() -> void:
+	for child in achievements_list.get_children():
+		child.queue_free()
+	var definitions: Array = Achievements.get_definitions()
+	var done := 0
+	for definition in definitions:
+		var unlocked := Achievements.is_unlocked(definition["id"])
+		if unlocked:
+			done += 1
+		var line := _make_label(
+			("%s  %s — %s" % ["✓" if unlocked else "·", definition["title"], definition["desc"]]),
+			16, FONT_UI)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		line.modulate = Color(1.0, 0.85, 0.3) if unlocked else Color(0.65, 0.72, 0.85)
+		achievements_list.add_child(line)
+	achievements_summary.text = "달성 %d / %d" % [done, definitions.size()]
+
+func _on_achievements() -> void:
+	level_panel.visible = false
+	help_panel.visible = false
+	settings_panel.visible = false
+	achievements_panel.visible = true
+	_update_achievements_panel()
+	achievements_panel.get_child(0).queue_sort()
+
+func _close_achievements() -> void:
+	achievements_panel.visible = false
+	start_button.grab_focus()
+
+func _build_leaderboard_panel() -> void:
+	leaderboard_panel = ColorRect.new()
+	leaderboard_panel.color = Color(0.01, 0.02, 0.05, 0.97)
+	leaderboard_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	leaderboard_panel.visible = false
+	add_child(leaderboard_panel)
+
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.offset_left = -360
+	box.offset_top = -300
+	box.offset_right = 360
+	box.offset_bottom = 300
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	leaderboard_panel.add_child(box)
+
+	var title := _make_label("리더보드", 40, FONT_UI)
+	title.custom_minimum_size = Vector2(0, 52)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+
+	leaderboard_summary = _make_label("", 14, FONT_UI)
+	leaderboard_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	leaderboard_summary.modulate = Color(0.75, 0.84, 1.0)
+	box.add_child(leaderboard_summary)
+
+	leaderboard_list = VBoxContainer.new()
+	leaderboard_list.add_theme_constant_override("separation", 2)
+	box.add_child(leaderboard_list)
+
+	var close := _make_button("닫기", false, 20, Vector2(300, 40))
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(_close_leaderboard)
+	box.add_child(close)
+
+func _update_leaderboard_panel() -> void:
+	for child in leaderboard_list.get_children():
+		child.queue_free()
+	for level in GameState.get_levels():
+		var id: String = level["id"]
+		var header := _make_label("— %s —" % level["name"], 15, FONT_UI)
+		header.modulate = Color(1.0, 0.85, 0.3)
+		leaderboard_list.add_child(header)
+		var entries: Array = GameState.get_leaderboard(id)
+		if entries.is_empty():
+			var empty := _make_label("기록 없음", 14, FONT_UI)
+			empty.modulate = Color(0.6, 0.68, 0.8)
+			leaderboard_list.add_child(empty)
+		else:
+			for i in range(min(2, entries.size())):
+				var entry: Dictionary = entries[i]
+				var line := _make_label(
+					"%d.  %s   %s   %s" % [i + 1, GameState.format_time(float(entry.get("time", 0.0))), GameState.format_stars(int(entry.get("stars", 0))), entry.get("date", "")],
+					14, FONT_UI)
+				leaderboard_list.add_child(line)
+	var online := "로컬 기록만 표시" if GameState.get_leaderboard_url().is_empty() else "온라인 서버 설정됨"
+	leaderboard_summary.text = "상위 2개 기록 · %s" % online
+
+func _on_leaderboard() -> void:
+	level_panel.visible = false
+	leaderboard_panel.visible = true
+	_update_leaderboard_panel()
+	leaderboard_panel.get_child(0).queue_sort()
+
+func _close_leaderboard() -> void:
+	leaderboard_panel.visible = false
+	_on_level_select()
 
 func _make_volume_row(label_text: String, value: float, bus: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -363,6 +611,35 @@ func _on_settings() -> void:
 	settings_panel.get_child(0).queue_sort()
 	_update_fullscreen_button()
 
+func _on_key_settings() -> void:
+	settings_panel.visible = false
+	keys_panel.visible = true
+	awaiting_action = ""
+	_update_key_buttons()
+	key_status.text = "키를 누르면 즉시 저장됩니다. Esc로 취소."
+	keys_panel.get_child(0).queue_sort()
+
+func _close_keys() -> void:
+	keys_panel.visible = false
+	settings_panel.visible = true
+	awaiting_action = ""
+	settings_panel.get_child(0).queue_sort()
+
+func _on_key_button(action: String) -> void:
+	awaiting_action = action
+	key_status.text = "%s 키를 누르세요..." % action
+	_update_key_buttons()
+
+func _on_reset_keys() -> void:
+	GameState.reset_keybinds()
+	awaiting_action = ""
+	_update_key_buttons()
+	key_status.text = "기본 키로 초기화했습니다."
+
+func _update_key_buttons() -> void:
+	for action in key_buttons:
+		key_buttons[action].text = "(키 입력...)" if action == awaiting_action else GameState.get_key_label(action)
+
 func _close_settings() -> void:
 	settings_panel.visible = false
 	start_button.grab_focus()
@@ -398,6 +675,17 @@ func _update_ghost_button() -> void:
 		return
 	ghost_button.text = "고스트: 켜짐" if GameState.ghost_enabled else "고스트: 꺼짐"
 
+func _on_export_playtest() -> void:
+	if Playtest.attempts.is_empty():
+		settings_status.text = "아직 저장된 플레이 기록이 없습니다."
+		return
+	if OS.get_name() == "Web":
+		Playtest.export_web()
+		settings_status.text = "플레이 로그 JSON을 내려받았습니다."
+	else:
+		var path := Playtest.export_desktop()
+		settings_status.text = "저장됨: %s" % path
+
 func _update_fullscreen_button() -> void:
 	if not fullscreen_button:
 		return
@@ -422,7 +710,32 @@ func _on_quit() -> void:
 	get_tree().quit()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if keys_panel and keys_panel.visible:
+		if awaiting_action != "" and event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_ESCAPE:
+				awaiting_action = ""
+				key_status.text = "키 변경을 취소했습니다."
+			else:
+				var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+				GameState.set_keybind(awaiting_action, code)
+				awaiting_action = ""
+				key_status.text = "키를 저장했습니다."
+			_update_key_buttons()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("ui_cancel"):
+			_close_keys()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
+		if leaderboard_panel.visible:
+			_close_leaderboard()
+			get_viewport().set_input_as_handled()
+			return
+		if achievements_panel.visible:
+			_close_achievements()
+			get_viewport().set_input_as_handled()
+			return
 		if level_panel.visible:
 			_close_level_select()
 			get_viewport().set_input_as_handled()
@@ -432,6 +745,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif settings_panel.visible:
 			_close_settings()
 			get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_accept") and not level_panel.visible and not help_panel.visible and not settings_panel.visible:
+	elif event.is_action_pressed("ui_accept") and not level_panel.visible and not help_panel.visible and not settings_panel.visible and not achievements_panel.visible and not leaderboard_panel.visible:
 		_on_start()
 		get_viewport().set_input_as_handled()

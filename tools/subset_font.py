@@ -18,7 +18,7 @@ except ImportError:
     raise SystemExit(1)
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "fonts/NotoSansKR.ttf"
+SOURCE = ROOT / "tools/font-source/NotoSansKR.ttf"
 TARGET = ROOT / "fonts/NotoSansKR-subset.ttf"
 EXTRA = "★☆▲▼◀▶×—·…→←↑↓"
 

@@ -19,6 +19,8 @@ var level_label: Label
 var objective_label: Label
 var goal_arrow: Label
 var hint_label: Label
+var achievement_label: Label
+var achievement_serial := 0
 var goal_target: Node3D
 var player_target: Node3D
 var camera_target: Camera3D
@@ -36,6 +38,18 @@ var pause_continue: Button
 var pause_restart: Button
 var pause_title: Button
 var pause_sound: Button
+var pause_settings_button: Button
+
+var pause_settings_overlay: ColorRect
+var pause_settings_box: VBoxContainer
+var pause_settings_status: Label
+var pause_ghost_button: Button
+var pause_touch_button: Button
+var pause_fullscreen_button: Button
+var master_slider: HSlider
+var music_slider: HSlider
+var sfx_slider: HSlider
+var sensitivity_slider: HSlider
 
 var hint_serial := 0
 
@@ -106,6 +120,17 @@ func _build_ui() -> void:
 	hint_label.visible = false
 	add_child(hint_label)
 
+	achievement_label = _make_label("", 22, FONT_UI)
+	achievement_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	achievement_label.modulate = Color(1.0, 0.85, 0.3)
+	achievement_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	achievement_label.offset_left = -420
+	achievement_label.offset_top = -166
+	achievement_label.offset_right = 420
+	achievement_label.offset_bottom = -122
+	achievement_label.visible = false
+	add_child(achievement_label)
+
 	result_overlay = _make_overlay(Color(0.02, 0.03, 0.06, 0.78))
 	add_child(result_overlay)
 	var result_box := _make_box(result_overlay, -240, 240)
@@ -138,6 +163,9 @@ func _build_ui() -> void:
 	pause_restart = _make_button("다시 시작", 24)
 	pause_restart.pressed.connect(_on_pause_restart)
 	pause_box.add_child(pause_restart)
+	pause_settings_button = _make_button("설정", 24)
+	pause_settings_button.pressed.connect(_on_pause_settings)
+	pause_box.add_child(pause_settings_button)
 	pause_title = _make_button("타이틀로", 24)
 	pause_title.pressed.connect(_go_to_title)
 	pause_box.add_child(pause_title)
@@ -145,7 +173,77 @@ func _build_ui() -> void:
 	pause_sound.pressed.connect(_on_sound_pressed)
 	pause_box.add_child(pause_sound)
 
+	_build_pause_settings()
 	_update_sound_button()
+	Achievements.unlocked.connect(_on_achievement_unlocked)
+
+func _build_pause_settings() -> void:
+	pause_settings_overlay = _make_overlay(Color(0.02, 0.03, 0.06, 0.92))
+	add_child(pause_settings_overlay)
+	pause_settings_box = _make_box(pause_settings_overlay, -300, 300)
+	var heading := _make_label("설정", 42, FONT_UI)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_settings_box.add_child(heading)
+
+	var master_row := _make_volume_row("마스터", GameState.master_volume, "Master")
+	master_slider = master_row.get_child(1)
+	pause_settings_box.add_child(master_row)
+	var music_row := _make_volume_row("음악", GameState.music_volume, "Music")
+	music_slider = music_row.get_child(1)
+	pause_settings_box.add_child(music_row)
+	var sfx_row := _make_volume_row("효과음", GameState.sfx_volume, "SFX")
+	sfx_slider = sfx_row.get_child(1)
+	pause_settings_box.add_child(sfx_row)
+
+	var sensitivity_row := HBoxContainer.new()
+	sensitivity_row.add_theme_constant_override("separation", 12)
+	var sensitivity_label := _make_label("카메라 감도", 18, FONT_UI)
+	sensitivity_label.custom_minimum_size = Vector2(140, 0)
+	sensitivity_row.add_child(sensitivity_label)
+	sensitivity_slider = HSlider.new()
+	sensitivity_slider.min_value = 50
+	sensitivity_slider.max_value = 200
+	sensitivity_slider.step = 10
+	sensitivity_slider.value = GameState.camera_sensitivity * 100.0
+	sensitivity_slider.custom_minimum_size = Vector2(360, 24)
+	sensitivity_slider.value_changed.connect(func(v: float): GameState.set_camera_sensitivity(v / 100.0))
+	sensitivity_row.add_child(sensitivity_slider)
+	pause_settings_box.add_child(sensitivity_row)
+
+	pause_ghost_button = _make_button("고스트: 켜짐", 20)
+	pause_ghost_button.pressed.connect(_on_pause_ghost)
+	pause_settings_box.add_child(pause_ghost_button)
+	pause_touch_button = _make_button("터치 조작: 자동", 20)
+	pause_touch_button.pressed.connect(_on_pause_touch)
+	pause_settings_box.add_child(pause_touch_button)
+	pause_fullscreen_button = _make_button("전체화면: 꺼짐", 20)
+	pause_fullscreen_button.pressed.connect(_on_pause_fullscreen)
+	pause_settings_box.add_child(pause_fullscreen_button)
+
+	pause_settings_status = _make_label("", 13, FONT_UI)
+	pause_settings_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_settings_status.modulate = Color(1, 1, 1, 0.7)
+	pause_settings_box.add_child(pause_settings_status)
+
+	var close := _make_button("닫기", 20)
+	close.pressed.connect(_on_pause_settings_close)
+	pause_settings_box.add_child(close)
+
+func _make_volume_row(text: String, value: float, bus: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var label := _make_label(text, 18, FONT_UI)
+	label.custom_minimum_size = Vector2(110, 0)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.step = 1
+	slider.value = value * 100.0
+	slider.custom_minimum_size = Vector2(360, 24)
+	slider.value_changed.connect(func(v: float): GameState.set_volume(bus, v / 100.0))
+	row.add_child(slider)
+	return row
 
 func _make_overlay(color: Color) -> ColorRect:
 	var overlay := ColorRect.new()
@@ -272,7 +370,7 @@ func set_navigation_target(target: Node3D) -> void:
 func _process(_delta: float) -> void:
 	if not goal_arrow or not goal_target or not player_target or not camera_target:
 		return
-	if result_overlay.visible or pause_overlay.visible:
+	if result_overlay.visible or pause_overlay.visible or pause_settings_overlay.visible:
 		goal_arrow.visible = false
 		return
 
@@ -321,6 +419,7 @@ func show_result(title: String, subtitle: String, show_next := false) -> void:
 	if get_tree().paused:
 		get_tree().paused = false
 	pause_overlay.visible = false
+	pause_settings_overlay.visible = false
 	result_title.text = title
 	result_subtitle.text = subtitle
 	next_button.visible = show_next
@@ -334,16 +433,24 @@ func _on_restart_pressed() -> void:
 
 func _go_to_title() -> void:
 	get_tree().paused = false
+	pause_settings_overlay.visible = false
 	get_tree().change_scene_to_file(TITLE_SCENE)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if result_overlay.visible:
 			return
+		if pause_settings_overlay.visible:
+			_on_pause_settings_close()
+			get_viewport().set_input_as_handled()
+			return
 		_toggle_pause()
 		get_viewport().set_input_as_handled()
 
 func _toggle_pause() -> void:
+	if pause_settings_overlay.visible:
+		_on_pause_settings_close()
+		return
 	var paused := not get_tree().paused
 	get_tree().paused = paused
 	pause_overlay.visible = paused
@@ -351,13 +458,76 @@ func _toggle_pause() -> void:
 		_update_sound_button()
 		pause_continue.grab_focus()
 
+func _on_pause_settings() -> void:
+	pause_overlay.visible = false
+	pause_settings_overlay.visible = true
+	_refresh_pause_settings()
+	pause_settings_box.queue_sort()
+
+func _on_pause_settings_close() -> void:
+	pause_settings_overlay.visible = false
+	pause_overlay.visible = true
+	pause_continue.grab_focus()
+
+func _refresh_pause_settings() -> void:
+	master_slider.set_value_no_signal(GameState.master_volume * 100.0)
+	music_slider.set_value_no_signal(GameState.music_volume * 100.0)
+	sfx_slider.set_value_no_signal(GameState.sfx_volume * 100.0)
+	sensitivity_slider.set_value_no_signal(GameState.camera_sensitivity * 100.0)
+	pause_ghost_button.text = "고스트: 켜짐" if GameState.ghost_enabled else "고스트: 꺼짐"
+	pause_touch_button.text = _touch_mode_text()
+	pause_fullscreen_button.text = "전체화면: 켜짐" if GameState.is_fullscreen() else "전체화면: 꺼짐"
+
+func _touch_mode_text() -> String:
+	match GameState.touch_mode:
+		1:
+			return "터치 조작: 켜짐"
+		2:
+			return "터치 조작: 꺼짐"
+		_:
+			return "터치 조작: 자동"
+
+func _on_pause_ghost() -> void:
+	GameState.ghost_enabled = not GameState.ghost_enabled
+	GameState.save_data()
+	_refresh_pause_settings()
+	pause_settings_status.text = "고스트 설정을 저장했습니다."
+
+func _on_pause_touch() -> void:
+	GameState.touch_mode = (GameState.touch_mode + 1) % 3
+	GameState.save_data()
+	_refresh_pause_settings()
+	var scene := get_tree().current_scene
+	if scene and scene.get("touch_controls") != null:
+		scene.touch_controls.apply_mode()
+	pause_settings_status.text = "터치 조작: %s" % _touch_mode_text().trim_prefix("터치 조작: ")
+
+func _on_pause_fullscreen() -> void:
+	GameState.toggle_fullscreen()
+	await get_tree().create_timer(0.45).timeout
+	_refresh_pause_settings()
+
 func _on_pause_continue() -> void:
 	get_tree().paused = false
 	pause_overlay.visible = false
+	pause_settings_overlay.visible = false
 
 func _on_pause_restart() -> void:
 	get_tree().paused = false
+	pause_settings_overlay.visible = false
 	get_tree().reload_current_scene()
+
+func _on_achievement_unlocked(_id: String, title: String) -> void:
+	if not achievement_label:
+		return
+	achievement_serial += 1
+	var serial := achievement_serial
+	achievement_label.text = "업적 달성!  %s" % title
+	achievement_label.visible = true
+	Audio.play("res://sounds/coin.ogg")
+	await get_tree().create_timer(3.2).timeout
+	if serial == achievement_serial:
+		achievement_label.visible = false
 
 func _on_sound_pressed() -> void:
 	GameState.set_sound_enabled(not GameState.sound_enabled)

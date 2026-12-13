@@ -25,3 +25,7 @@ build/
 
 # Documentation images are not game resources
 docs/screenshots/*.import
+
+# Python tooling
+__pycache__/
+*.pyc

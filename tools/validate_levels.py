@@ -18,6 +18,7 @@ SCENE_TYPES = {
     "objects/platform_medium.tscn": ("medium", 1.5, 0.5),
     "objects/platform_grass_large_round.tscn": ("round", 2.0, 0.5),
     "objects/platform_falling.tscn": ("falling", 1.0, 0.5),
+    "objects/crumbling_platform.tscn": ("crumbling", 1.0, 0.5),
     "objects/moving_platform.tscn": ("moving", 2.0, 0.25),
 }
 
@@ -114,7 +115,7 @@ def validate_level(path: Path, expected: dict) -> list[str]:
         node["kind"] = kind
         node["half"] = half
         node["top"] = top
-        if kind in ("platform", "medium", "round", "falling", "moving"):
+        if kind in ("platform", "medium", "round", "falling", "moving", "crumbling"):
             platforms[name] = node
         elif kind == "coin":
             coins[name] = node
@@ -276,7 +277,11 @@ def main() -> int:
         ),
         (
             ROOT / "scenes/level_4.tscn",
-            dict(level_id="level_4", checkpoints=3, requires_key=False, final=True, next=""),
+            dict(level_id="level_4", checkpoints=3, requires_key=False, final=False, next="res://scenes/level_5.tscn"),
+        ),
+        (
+            ROOT / "scenes/level_5.tscn",
+            dict(level_id="level_5", checkpoints=3, requires_key=False, final=True, next=""),
         ),
     ]
 

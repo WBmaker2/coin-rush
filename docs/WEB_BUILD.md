@@ -23,7 +23,7 @@ cd "/Volumes/ External Drive 256G/Dev2/godot/coin-rush"
 이 스크립트가 하는 일:
 
 1. `build/web-project/`에 필요한 파일만 복사
-   - 제외: `addons/`, `Documentation/`, `docs/`, `tools/`, `.github/`, 전체 폰트, `build/`
+   - 제외: `addons/`, `Documentation/`, `docs/`, `tools/`, `.github/`, `build/`
 2. 빌드 사본에서 개발용 `_mcp_game_helper` 오토로드 제거
 3. `build/web/index.html`로 Web export
 4. `build/coin-rush-web.zip` 생성
@@ -39,14 +39,14 @@ cd "/Volumes/ External Drive 256G/Dev2/godot/coin-rush"
 
 ### 폰트 서브셋
 
-전체 Noto Sans KR(9.93MB) 대신 사용 글자만 담은 서브셋(약 69KB)을 사용합니다.
+전체 Noto Sans KR(9.93MB) 대신 사용 글자만 담은 서브셋(약 80KB)을 사용합니다. 원본은 `tools/font-source/NotoSansKR.ttf`에 있습니다.
 
 ```bash
 # fonttools가 필요합니다
 python3 tools/subset_font.py
 ```
 
-새 문구를 추가한 뒤에는 서브셋을 다시 생성해야 합니다. 전체 폰트는 빌드에서 제외됩니다.
+새 문구를 추가한 뒤에는 서브셋을 다시 생성해야 합니다. 원본 폰트는 `tools/`와 함께 빌드에서 제외됩니다.
 
 ## 로딩 화면
 
@@ -76,6 +76,7 @@ python3 -m http.server 8090 --bind 127.0.0.1
 - HUD/타이머/목표/튜토리얼 안내
 - 모바일 터치 조작과 가로 회전 안내
 - `Esc` 일시정지 메뉴
+- 로컬 캐시를 비운 첫 로딩: 약 452ms (개발 머신 localhost 기준, 실제 네트워크는 더 느림)
 - 레벨 2/3/4 진입과 바람/고스트 동작
 
 ## GitHub Pages 배포

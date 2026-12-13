@@ -12,15 +12,20 @@
 - **레벨 2 — 노을 폐허**: 4분, 부서진 다리·이동 발판·낙하 발판
 - **레벨 3 — 별빛 성채**: 5분, 나선 상승·열쇠·잠긴 문
 - **레벨 4 — 바람의 고원**: 5분, 바람 구간·이동 발판
+- **레벨 5 — 무너지는 성벽**: 5분, 붕괴 발판·이동 발판
 - 레벨마다 코인 14개를 모아 깃발 골 지점에 도착하면 클리어
 - 클리어 시간에 따라 별 1~3개, 다음 레벨 해금
 - 최고 기록/별점/설정은 자동 저장
 - 최고 기록 고스트와의 재대결
 - 모바일 가상 조이스틱/점프 버튼/카메라 드래그
+- 일시정지 설정, 카메라 감도, 키 리바인딩
+- 업적 9개, 로컬 리더보드, 플레이 테스트 로그
 
 ![Coin Rush 플레이](docs/screenshots/gameplay.png)
 
 ![모바일 터치 조작](docs/screenshots/touch-controls.png)
+
+![업적](docs/screenshots/achievements.png)
 
 ## 실행
 
@@ -43,11 +48,13 @@
 ## 문서
 
 - [`docs/COIN_RUSH.md`](docs/COIN_RUSH.md) — 규칙, 조작, 구현 구조
+- [`docs/LEADERBOARD.md`](docs/LEADERBOARD.md) — 로컬/온라인 리더보드 연동
 - [`docs/LEVEL_DESIGN.md`](docs/LEVEL_DESIGN.md) — 레벨별 동선과 설계 기준
 - [`docs/PLAYTEST.md`](docs/PLAYTEST.md) — 플레이테스트 체크리스트
 - [`docs/QA_CHECKLIST.md`](docs/QA_CHECKLIST.md) — 브라우저/기기 QA
 - [`docs/CLEANUP.md`](docs/CLEANUP.md) — 사용하지 않는 에셋 정리 기록
 - [`docs/NEXT_PHASE_PLAN.md`](docs/NEXT_PHASE_PLAN.md) — 터치/고스트/레벨 4 계획
+- [`docs/NEXT_PHASE_2_PLAN.md`](docs/NEXT_PHASE_2_PLAN.md) — 플레이 로그/설정/업적/레벨 5 계획
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — 완료/예정 기능
 - [`docs/PRODUCTION_PLAN.md`](docs/PRODUCTION_PLAN.md) — 웹 출시 마감 계획
 - [`docs/WEB_BUILD.md`](docs/WEB_BUILD.md) — 웹 빌드/배포

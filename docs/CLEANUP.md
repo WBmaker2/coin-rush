@@ -5,7 +5,9 @@
 ## 결과
 
 - 정리 전 프로젝트 폴더: 약 **311MB**
-- 정리 후: 약 **177MB** (빌드 web 40MB, `.godot` 캐시 89MB 포함)
+- 1차 정리 후: 약 **177MB** (빌드 web 40MB, `.godot` 캐시 89MB 포함)
+- `.godot` 삭제·재임포트 후: 약 **126MB** (빌드 68MB, `.godot` 22MB 포함)
+- 빌드 임시 폴더까지 삭제한 현재: 약 **110MB**
 - 삭제한 용량: 약 **119MB**
 - 게임 빌드 결과는 그대로입니다.
   - PCK 약 8.8MB
@@ -67,7 +69,7 @@ unzip "coin-rush-backup-2026-12-13-pre-cleanup.zip"
 
 ### 소스/문서/라이선스
 
-- `fonts/NotoSansKR.ttf` — 서브셋 폰트를 다시 만들기 위한 원본(빌드에서는 제외)
+- `tools/font-source/NotoSansKR.ttf` — 서브셋 폰트를 다시 만들기 위한 원본(빌드에서는 제외)
 - `Documentation/` — 로컬 라이선스/README (게임 빌드와 git에는 포함하지 않음)
 - 루트 라이선스 파일 — 에셋 라이선스 고지
 - `docs/`, `tools/`, `.github/` — 문서와 개발 도구
@@ -83,13 +85,11 @@ unzip "coin-rush-backup-2026-12-13-pre-cleanup.zip"
 
 ## 재생성 가능한 캐시
 
-- `.godot/`은 Godot의 임포트 캐시입니다(약 89MB). 삭제해도 다음에 프로젝트를 열 때 사용 중인 에셋만 다시 임포트합니다.
-  - 정리하려면 Godot 에디터를 닫은 뒤 `.godot/` 폴더를 삭제하고 프로젝트를 다시 엽니다.
-  - 실행 중인 에디터가 캐시를 사용 중일 수 있어 이번에는 삭제하지 않았습니다.
+- `.godot/`은 Godot의 임포트 캐시입니다. 2026-12-13에 90MB를 삭제하고 프로젝트를 다시 열어 22MB로 재생성했습니다.
 - `build/web-project/`는 빌드 스크립트가 만드는 임시 복사본입니다. 삭제했고, 다음 빌드 때 다시 생성됩니다.
 
 ## 참고
 
 - `Documentation/`은 라이선스/README 보존을 위해 로컬에 남겼습니다. 게임 빌드에는 포함되지 않습니다.
-- `fonts/NotoSansKR.ttf`는 게임에서 직접 쓰지 않지만 `tools/subset_font.py`의 원본입니다. 빌드에서는 제외됩니다.
+- `tools/font-source/NotoSansKR.ttf`는 게임에서 직접 쓰지 않지만 `tools/subset_font.py`의 원본입니다. 빌드에서는 제외됩니다.
 - 새 에셋을 추가하면 `tools/validate_levels.py`와 `./scripts/build_web.sh`를 다시 실행하세요.

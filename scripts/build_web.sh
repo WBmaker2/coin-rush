@@ -21,7 +21,6 @@ rsync -a \
   --exclude 'docs' \
   --exclude 'tools' \
   --exclude '.github' \
-  --exclude 'fonts/NotoSansKR.ttf*' \
   --exclude 'README.md' \
   --exclude 'LICENSE*' \
   "$ROOT/" "$PROJECT/"

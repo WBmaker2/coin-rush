@@ -65,6 +65,7 @@ func _ready() -> void:
 	hud.update_best(best_time)
 	_setup_touch_controls()
 	_setup_ghost()
+	Playtest.begin(level_id)
 
 	if level_id == "level_1" and not GameState.tutorial_seen:
 		hud.show_hint("Space를 두 번 누르면 더블 점프! 체크포인트를 밟으면 저장됩니다.", 5.0)
@@ -80,8 +81,6 @@ func _ready() -> void:
 		hud.show_hint("코인 %d개를 모두 모아 깃발로!" % coins_total, 3.0)
 
 func _setup_touch_controls() -> void:
-	if GameState.touch_mode == 2:
-		return
 	var touch := preload("res://scripts/touch_controls.gd").new()
 	hud.add_child(touch)
 	hud.move_child(touch, 0)
@@ -181,6 +180,7 @@ func _on_checkpoint_reached(checkpoint: Area3D) -> void:
 
 	checkpoint.set_active(true)
 	player.set_respawn_position(checkpoint.get_respawn_position())
+	Playtest.record_checkpoint()
 	hud.show_hint("체크포인트 저장! 이제 여기서 다시 시작합니다.", 2.5)
 	Audio.play("res://sounds/coin.ogg")
 
@@ -232,6 +232,7 @@ func _on_key_collected() -> void:
 	if key_collected:
 		return
 	key_collected = true
+	Playtest.record_key(time_limit - time_left)
 	if door:
 		door.open_door()
 	hud.set_key_collected()
@@ -245,7 +246,9 @@ func _on_key_collected() -> void:
 func _on_player_fell(reason: String) -> void:
 	if state != State.PLAYING:
 		return
+	Playtest.record_fall(reason)
 	_reset_falling_platforms()
+	_reset_crumbling_platforms()
 	_reset_bricks()
 	if reason == "hazard":
 		hud.show_hint("위험! 체크포인트로 돌아갑니다.", 2.0)
@@ -254,6 +257,11 @@ func _on_player_fell(reason: String) -> void:
 
 func _reset_falling_platforms() -> void:
 	for platform in get_tree().get_nodes_in_group("falling_platforms"):
+		if platform.has_method("reset_platform"):
+			platform.reset_platform()
+
+func _reset_crumbling_platforms() -> void:
+	for platform in get_tree().get_nodes_in_group("crumbling_platforms"):
 		if platform.has_method("reset_platform"):
 			platform.reset_platform()
 
@@ -277,6 +285,13 @@ func _win() -> void:
 		ghost_node.visible = false
 	var stars: int = result["stars"]
 	best_time = float(result["best_time"])
+	var run_falls: int = int(Playtest.current.get("falls", 0)) if not Playtest.current.is_empty() else 0
+	var run_hazards: int = int(Playtest.current.get("hazards", 0)) if not Playtest.current.is_empty() else 0
+	var ghost_beaten: bool = not ghost_data.is_empty() and elapsed < float(ghost_data.get("total", 0.0))
+	Playtest.finish("clear", elapsed, coins, stars, best_time)
+	GameState.add_leaderboard_entry(level_id, elapsed, stars)
+	Leaderboard.submit(level_id, elapsed, stars)
+	Achievements.check_level_clear(level_id, elapsed, run_falls, run_hazards, ghost_beaten)
 
 	hud.update_best(best_time)
 	var title := "ALL CLEAR!" if is_final_level else "CLEAR!"
@@ -297,6 +312,7 @@ func _lose() -> void:
 	state = State.LOST
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
+	Playtest.finish("time_up", time_limit - time_left, coins, 0, best_time)
 	Ghost.stop_recording(false, 0.0)
 	if ghost_node:
 		ghost_node.visible = false
