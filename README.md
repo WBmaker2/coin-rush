@@ -8,14 +8,19 @@
 
 ## 게임 소개
 
-- **레벨 1 — 햇살 하늘정원**: 3분
-- **레벨 2 — 노을 폐허**: 4분, 이동 발판과 위험 오브젝트
-- **레벨 3 — 별빛 성채**: 5분, 열쇠와 잠긴 문
+- **레벨 1 — 햇살 하늘정원**: 3분, 튜토리얼 순환 코스
+- **레벨 2 — 노을 폐허**: 4분, 부서진 다리·이동 발판·낙하 발판
+- **레벨 3 — 별빛 성채**: 5분, 나선 상승·열쇠·잠긴 문
+- **레벨 4 — 바람의 고원**: 5분, 바람 구간·이동 발판
 - 레벨마다 코인 14개를 모아 깃발 골 지점에 도착하면 클리어
 - 클리어 시간에 따라 별 1~3개, 다음 레벨 해금
 - 최고 기록/별점/설정은 자동 저장
+- 최고 기록 고스트와의 재대결
+- 모바일 가상 조이스틱/점프 버튼/카메라 드래그
 
 ![Coin Rush 플레이](docs/screenshots/gameplay.png)
+
+![모바일 터치 조작](docs/screenshots/touch-controls.png)
 
 ## 실행
 
@@ -30,12 +35,18 @@
 ```
 
 `build/web/`에 Web(WebGL2, no-threads) 빌드와 업로드용 ZIP이 생성됩니다.
+현재 빌드는 약 40MB, ZIP은 약 12MB입니다.
+`main` 브랜치에 푸시하면 GitHub Actions가 자동으로 빌드해 `gh-pages`에 배포합니다.
+
 자세한 내용은 [`docs/WEB_BUILD.md`](docs/WEB_BUILD.md)를 참고하세요.
 
 ## 문서
 
 - [`docs/COIN_RUSH.md`](docs/COIN_RUSH.md) — 규칙, 조작, 구현 구조
 - [`docs/LEVEL_DESIGN.md`](docs/LEVEL_DESIGN.md) — 레벨별 동선과 설계 기준
+- [`docs/PLAYTEST.md`](docs/PLAYTEST.md) — 플레이테스트 체크리스트
+- [`docs/QA_CHECKLIST.md`](docs/QA_CHECKLIST.md) — 브라우저/기기 QA
+- [`docs/NEXT_PHASE_PLAN.md`](docs/NEXT_PHASE_PLAN.md) — 터치/고스트/레벨 4 계획
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — 완료/예정 기능
 - [`docs/PRODUCTION_PLAN.md`](docs/PRODUCTION_PLAN.md) — 웹 출시 마감 계획
 - [`docs/WEB_BUILD.md`](docs/WEB_BUILD.md) — 웹 빌드/배포

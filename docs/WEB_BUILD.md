@@ -23,7 +23,7 @@ cd "/Volumes/ External Drive 256G/Dev2/godot/coin-rush"
 이 스크립트가 하는 일:
 
 1. `build/web-project/`에 필요한 파일만 복사
-   - 제외: `addons/`, 미사용 Kenney 스타터 팩, `docs/`, `build/`
+   - 제외: `addons/`, 미사용 Kenney 스타터 팩, `docs/`, `tools/`, `.github/`, 전체 폰트, `build/`
 2. 빌드 사본에서 개발용 `_mcp_game_helper` 오토로드 제거
 3. `build/web/index.html`로 Web export
 4. `build/coin-rush-web.zip` 생성
@@ -33,9 +33,20 @@ cd "/Volumes/ External Drive 256G/Dev2/godot/coin-rush"
 | 파일 | 크기 |
 | --- | --- |
 | `index.wasm` | 약 31MB |
-| `index.pck` | 약 15MB |
-| `build/web/` 전체 | 약 46MB |
-| `coin-rush-web.zip` | 약 19MB |
+| `index.pck` | 약 8.8MB |
+| `build/web/` 전체 | 약 40MB |
+| `coin-rush-web.zip` | 약 12MB |
+
+### 폰트 서브셋
+
+전체 Noto Sans KR(9.93MB) 대신 사용 글자만 담은 서브셋(약 69KB)을 사용합니다.
+
+```bash
+# fonttools가 필요합니다
+python3 tools/subset_font.py
+```
+
+새 문구를 추가한 뒤에는 서브셋을 다시 생성해야 합니다. 전체 폰트는 빌드에서 제외됩니다.
 
 ## 로딩 화면
 
@@ -59,11 +70,13 @@ python3 -m http.server 8090 --bind 127.0.0.1
 확인한 것:
 
 - 커스텀 로딩 화면
-- 타이틀 화면과 설정 패널
-- 볼륨 저장(새로고침 후 유지)
+- 타이틀 화면과 설정 패널(4개 레벨)
+- 볼륨/터치/고스트 설정 저장
 - `시작하기` → 레벨 1 3D 씬
 - HUD/타이머/목표/튜토리얼 안내
+- 모바일 터치 조작과 가로 회전 안내
 - `Esc` 일시정지 메뉴
+- 레벨 2/3/4 진입과 바람/고스트 동작
 
 ## GitHub Pages 배포
 
@@ -72,7 +85,17 @@ python3 -m http.server 8090 --bind 127.0.0.1
 - `main`: 게임 소스
 - `gh-pages`: `build/web/`의 빌드 산출물
 
-`gh-pages` 갱신:
+### 자동 배포
+
+`main` 브랜치에 푸시하면 `.github/workflows/deploy.yml`이 자동으로 실행됩니다.
+
+1. Ubuntu 러너에 Godot 4.8과 Web export template 설치(캐시)
+2. `./scripts/build_web.sh` 실행
+3. `peaceiris/actions-gh-pages`로 `build/web`을 `gh-pages`에 배포
+
+Actions 실행 기록은 저장소의 **Actions → Deploy Web**에서 확인할 수 있습니다.
+
+### 수동 배포(비상용)
 
 ```bash
 cd "/Volumes/ External Drive 256G/Dev2/godot/coin-rush"
@@ -110,11 +133,13 @@ GitHub Pages는 `gh-pages` 루트를 그대로 정적 호스팅합니다.
 - 첫 로딩은 네트워크에 따라 몇 초 걸릴 수 있습니다.
 - 브라우저 정책상 배경 음악은 첫 클릭 이후 재생됩니다.
 - 전체화면은 브라우저 권한이 필요합니다. 차단되면 주소창의 전체화면 버튼을 사용하세요.
-- 저장 데이터(최고 기록/별점/해금/볼륨)는 브라우저 로컬 저장소에 보관됩니다.
+- 저장 데이터(최고 기록/별점/해금/볼륨/터치/고스트)는 브라우저 로컬 저장소에 보관됩니다.
+- 고스트 기록도 브라우저 로컬 저장소에 보관되며, 저장 데이터를 지우면 함께 사라집니다.
 - Godot AI 에디터 플러그인은 개발용이며 프로덕션 빌드에서 제외됩니다.
 
 ## 아직 하지 않은 것
 
 - Safari/Firefox 교차 브라우저 QA
-- 모바일 실기기 QA와 터치 조작
+- 모바일 실기기 QA(터치 조작은 데스크톱 브라우저 터치 에뮬레이션으로 확인)
 - Lighthouse/저사양 기기 성능 측정
+- 온라인 리더보드
