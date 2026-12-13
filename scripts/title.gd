@@ -49,6 +49,7 @@ func _build_ui() -> void:
 	add_child(content)
 
 	var title := _make_label("COIN RUSH", 60, FONT_ARCADE)
+	title.custom_minimum_size = Vector2(0, 78)
 	title.modulate = Color(1.0, 0.84, 0.25)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(title)
@@ -124,6 +125,7 @@ func _build_ui() -> void:
 	level_panel.add_child(level_box)
 
 	var level_title := _make_label("레벨 선택", 40, FONT_UI)
+	level_title.custom_minimum_size = Vector2(0, 52)
 	level_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	level_box.add_child(level_title)
 
@@ -157,6 +159,7 @@ func _build_ui() -> void:
 	help_panel.add_child(help_box)
 
 	var help_title := _make_label("조작법", 40, FONT_UI)
+	help_title.custom_minimum_size = Vector2(0, 52)
 	help_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help_box.add_child(help_title)
 
@@ -196,6 +199,7 @@ func _build_ui() -> void:
 	settings_panel.add_child(settings_box)
 
 	var settings_title := _make_label("설정", 40, FONT_UI)
+	settings_title.custom_minimum_size = Vector2(0, 52)
 	settings_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	settings_box.add_child(settings_title)
 
@@ -332,6 +336,7 @@ func _on_level_select() -> void:
 	help_panel.visible = false
 	settings_panel.visible = false
 	level_panel.visible = true
+	level_panel.get_child(0).queue_sort()
 	for button in level_buttons:
 		if not button.disabled:
 			button.grab_focus()
@@ -345,6 +350,7 @@ func _on_help() -> void:
 	level_panel.visible = false
 	settings_panel.visible = false
 	help_panel.visible = true
+	help_panel.get_child(0).queue_sort()
 
 func _close_help() -> void:
 	help_panel.visible = false
@@ -354,6 +360,7 @@ func _on_settings() -> void:
 	level_panel.visible = false
 	help_panel.visible = false
 	settings_panel.visible = true
+	settings_panel.get_child(0).queue_sort()
 	_update_fullscreen_button()
 
 func _close_settings() -> void:
