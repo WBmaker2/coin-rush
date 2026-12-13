@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://objects/moving_platform.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_move"]
+size = Vector3(4, 0.5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_move"]
+size = Vector3(4, 0.5, 4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_move"]
+albedo_color = Color(0.95, 0.72, 0.22, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(3.6, 0.08, 3.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_top"]
+albedo_color = Color(0.2, 0.22, 0.28, 1)
+
+[node name="MovingPlatform" type="AnimatableBody3D"]
+sync_to_physics = true
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_move")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_move")
+surface_material_override/0 = SubResource("Mat_move")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0)
+mesh = SubResource("BoxMesh_top")
+surface_material_override/0 = SubResource("Mat_top")

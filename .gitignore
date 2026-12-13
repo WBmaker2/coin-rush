@@ -1,0 +1,43 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+.import/
+export.cfg
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# Build output (deployed from the gh-pages branch)
+build/
+
+# OS metadata
+.DS_Store
+._*
+
+# Unused Kenney starter-kit asset packs (kept locally, not needed by Coin Rush)
+/spritesheets/
+/spriteframes/
+/Admurin's Freebies/
+/Buildings/
+/Characters/
+/Documentation/
+/GUI/
+/Icons/
+/Props/
+/Tilemaps/
+/Tilesets/
+/tiles/
+/tilemap/
+/vector/
+/meshes/
+/screenshots/
+/scenes/Super_Retro_World_Sample_Scene.tscn
+
+# Unused editor plugin
+/addons/rmsmartshape/
