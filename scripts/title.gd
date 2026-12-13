@@ -81,9 +81,10 @@ func _build_ui() -> void:
 	sound_button.pressed.connect(_on_sound)
 	button_box.add_child(sound_button)
 
-	var quit_button := _make_button("종료", false, 20, Vector2(360, 44))
-	quit_button.pressed.connect(_on_quit)
-	button_box.add_child(quit_button)
+	if OS.get_name() != "Web":
+		var quit_button := _make_button("종료", false, 20, Vector2(360, 44))
+		quit_button.pressed.connect(_on_quit)
+		button_box.add_child(quit_button)
 
 	var best_title := _make_label("최고 기록", 18, FONT_UI)
 	best_title.modulate = Color(1.0, 0.85, 0.3)

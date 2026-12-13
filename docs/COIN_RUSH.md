@@ -48,7 +48,7 @@
 - `scripts/game_state.gd` (autoload `GameState`)
   - 레벨 목록, 레벨별 최고 기록, 사운드 설정 저장/불러오기
 - `scripts/title.gd`, `scenes/title.tscn`
-  - 타이틀, 시작, 레벨 선택, 조작법, 설정, 사운드, 종료
+  - 타이틀, 시작, 레벨 선택, 조작법, 설정, 사운드, 종료(데스크톱 전용)
   - 레벨 잠금/별점/최고 기록 표시
   - 마스터/음악/효과음 볼륨, 전체화면
 - `scripts/main.gd`
