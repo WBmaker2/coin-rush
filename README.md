@@ -2,6 +2,8 @@
 
 코인을 모으고 깃발에 도착하는 3D 타임어택 플랫포머입니다.
 
+**웹에서 플레이: <https://wbmaker2.github.io/coin-rush/>**
+
 ![Coin Rush 타이틀](docs/screenshots/title.png)
 
 ## 게임 소개

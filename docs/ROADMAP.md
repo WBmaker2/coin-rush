@@ -28,7 +28,7 @@
 - [x] 프로덕션 빌드 스크립트(개발 도구/미사용 에셋 제외)
 - [x] 커스텀 로딩 화면과 WebGL2 안내
 - [x] 마스터/음악/효과음 볼륨과 전체화면 설정
-- [x] GitHub Pages 배포
+- [x] GitHub Pages 배포 (<https://wbmaker2.github.io/coin-rush/>)
 - [x] 문서 갱신
 
 ## 다음 확장 후보

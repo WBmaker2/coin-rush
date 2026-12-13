@@ -72,6 +72,8 @@
 - [x] 설정 후 새로고침해도 볼륨 유지
 - [x] 설정 닫기 → 시작하기 → 레벨 1 진입
 - [x] 타이틀/설정/인게임 스크린샷 확인
+- [x] GitHub Pages 배포 및 실주소에서 타이틀/설정/게임 시작 확인
+- [x] 배포 주소에서 볼륨 저장 유지 확인
 - [ ] Safari/Firefox 교차 브라우저 확인 (배포 후)
 - [ ] 모바일 실기기 확인 (배포 후)
 
@@ -84,7 +86,8 @@
 4. GitHub Pages를 `gh-pages` 루트로 설정
 5. 배포 URL에서 타이틀/게임 시작/설정/저장 유지 확인
 
-예상 주소: `https://wbmaker2.github.io/coin-rush/`
+배포 완료: <https://wbmaker2.github.io/coin-rush/>
+저장소: <https://github.com/WBmaker2/coin-rush>
 
 ## 파일 변경 요약
 
